@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad – Ubuntu en VirtualBox</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e0a;
+    --surface: #0f150f;
+    --card: #141a14;
+    --border: #1e2e1e;
+    --green: #39d353;
+    --green2: #7ee787;
+    --orange: #f0883e;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --code-bg: #080c08;
+    --terminal: #0d1117;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(180deg, #0d1a0d 0%, #0a0e0a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 52px 24px 44px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(57,211,83,0.1) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(57,211,83,0.1);
+    border: 1px solid rgba(57,211,83,0.3);
+    color: var(--green);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .hero-badge::before { content: '●'; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .hero h1 { font-size: clamp(26px,5vw,50px); font-weight: 800; line-height: 1.1; margin-bottom: 14px; }
+  .hero h1 .g { color: var(--green); }
+  .hero h1 .o { color: var(--orange); }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 480px; margin: 0 auto; }
+
+  .nombre-wrap { max-width: 760px; margin: 32px auto 0; padding: 0 20px; }
+  .nombre-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .nombre-card label { font-weight: 700; font-size: 14px; color: var(--green2); white-space: nowrap; }
+  .nombre-card input {
+    flex: 1; min-width: 200px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    padding: 9px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .nombre-card input:focus { border-color: var(--green); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  .seccion-titulo {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 40px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .seccion-titulo::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .seccion-titulo.install { color: var(--orange); }
+  .seccion-titulo.ejercicios { color: var(--green); }
+
+  .paso-inst { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+  .paso-header { padding: 16px 22px; display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; transition: background 0.2s; }
+  .paso-header:hover { background: rgba(255,255,255,0.02); }
+  .paso-num { background: var(--orange); color: #1a0a00; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .paso-titulo { font-weight: 700; font-size: 15px; flex: 1; }
+  .paso-arrow { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .paso-arrow.open { transform: rotate(90deg); }
+  .paso-body { padding: 0 22px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; }
+  .paso-body.open { max-height: 800px; padding: 0 22px 20px; }
+  .paso-body p { font-size: 14px; color: #aab4be; line-height: 1.7; margin-bottom: 10px; }
+  .paso-body ul { padding-left: 20px; }
+  .paso-body li { font-size: 14px; color: #aab4be; line-height: 1.8; }
+  .paso-body a { color: var(--blue); text-decoration: none; }
+  .paso-body a:hover { text-decoration: underline; }
+  .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .config-item { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-size: 13px; }
+  .config-item span { color: var(--muted); display: block; font-size: 11px; font-family: 'Space Mono', monospace; margin-bottom: 3px; }
+  .config-item strong { color: var(--green2); }
+
+  .ejercicio { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; overflow: hidden; }
+  .ej-header { padding: 18px 24px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; }
+  .ej-num { background: var(--green); color: #000; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 4px; white-space: nowrap; margin-top: 2px; flex-shrink: 0; }
+  .ej-titulo { font-weight: 700; font-size: 16px; line-height: 1.4; }
+  .ej-subtitulo { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .ej-body { padding: 22px 24px; }
+
+  .consigna { background: rgba(88,166,255,0.06); border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; padding: 14px 16px; margin-bottom: 18px; font-size: 14px; color: #cdd9e5; line-height: 1.6; }
+
+  .terminal { background: var(--terminal); border: 1px solid #30363d; border-radius: 8px; margin-bottom: 18px; overflow: hidden; }
+  .terminal-bar { background: #21262d; padding: 8px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #30363d; }
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t-dot.r { background: #f85149; } .t-dot.y { background: #d29922; } .t-dot.g { background: #3fb950; }
+  .terminal-bar span { margin-left: 8px; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .terminal-body { padding: 16px 18px; font-family: 'Space Mono', monospace; font-size: 13px; line-height: 1.8; }
+  .prompt { color: var(--green); }
+  .cmd { color: var(--text); }
+  .output { color: #7d8590; display: block; }
+  .comment { color: #484f58; font-style: italic; }
+
+  .explicacion { background: rgba(188,140,255,0.06); border: 1px solid rgba(188,140,255,0.2); border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-size: 13px; color: #cdd9e5; line-height: 1.6; }
+  .explicacion strong { color: var(--purple); }
+
+  .campo-label { font-size: 13px; font-weight: 600; color: var(--green2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .campo-label::before { content: '✏️'; }
+
+  textarea.respuesta { width: 100%; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 12px; padding: 12px 14px; resize: vertical; min-height: 80px; outline: none; transition: border-color 0.2s; line-height: 1.6; }
+  textarea.respuesta:focus { border-color: var(--green); }
+
+  .captura-aviso { margin-top: 12px; background: rgba(240,136,62,0.08); border: 1px solid rgba(240,136,62,0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--orange); display: flex; align-items: center; gap: 8px; }
+
+  .nota-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; margin-top: 8px; }
+  .nota-section h2 { font-family: 'Space Mono', monospace; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--green); margin-bottom: 24px; }
+  .nota-display { font-family: 'Space Mono', monospace; font-size: 80px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 6px; text-shadow: 0 0 40px rgba(57,211,83,0.4); }
+  .nota-sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; font-family: 'Space Mono', monospace; }
+  .progreso-wrap { margin-bottom: 28px; }
+  .progreso-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; font-family: 'Space Mono', monospace; }
+  .progreso-bar { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progreso-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green2)); border-radius: 4px; transition: width 0.5s ease; width: 0%; }
+
+  .btn-calcular, .btn-pdf { background: var(--green); color: #000; border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; padding: 12px 28px; cursor: pointer; transition: all 0.2s; margin: 6px; }
+  .btn-calcular:hover { background: var(--green2); transform: translateY(-1px); }
+  .btn-pdf { background: var(--orange); }
+  .btn-pdf:hover { background: #ffaa6e; transform: translateY(-1px); }
+
+  .instruccion-envio { margin-top: 20px; background: rgba(88,166,255,0.06); border: 1px solid rgba(88,166,255,0.2); border-radius: 8px; padding: 14px 18px; font-size: 13px; color: #aab4be; line-height: 1.7; text-align: left; }
+  .instruccion-envio strong { color: var(--blue); }
+
+  @media (max-width: 540px) { .config-grid { grid-template-columns: 1fr; } .ej-body { padding: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Sistemas Operativos · VirtualBox · Ubuntu</div>
+  <h1>Tu primera <span class="g">máquina</span><br><span class="o">virtual</span></h1>
+  <p>Instalá Ubuntu en VirtualBox y explorá tus primeros comandos de terminal.</p>
+</div>
+
+<div class="nombre-wrap">
+  <div class="nombre-card">
+    <label>👤 Nombre completo:</label>
+    <input type="text" id="nombre-alumno" placeholder="Escribí tu nombre..." />
+  </div>
+</div>
+
+<main>
+
+  <div class="seccion-titulo install">▸ parte 1 — instalación de ubuntu</div>
+
+  <div class="paso-inst">
+    <div class="paso-header" onclick="togglePaso(this)">
+      <div class="paso-num">1</div>
+      <div class="paso-titulo">Descargar VirtualBox</div>
+      <div class="paso-arrow">▶</div>
+    </div>
+    <div class="paso-body">
+      <p>VirtualBox es un programa gratuito que crea computadoras virtuales dentro de tu computadora real. No modifica tu sistema operativo actual.</p>
+      <ul>
+        <li>Entrá a <a href="https://www.virtualbox.org/wiki/Downloads" target="_blank">virtualbox.org/wiki/Downloads</a></li>
+        <li>Descargá la versión para tu sistema operativo</li>
+        <li>Ejecutá el instalador y seguí los pasos (todo por defecto)</li>
+        <li>Abrí VirtualBox al terminar, deberías ver la pantalla principal vacía</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="paso-inst">
+    <div class="paso-header" onclick="togglePaso(this)">
+      <div class="paso-num">2</div>
+      <div class="paso-titulo">Descargar la imagen de Ubuntu</div>
+      <div class="paso-arrow">▶</div>
+    </div>
+    <div class="paso-body">
+      <p>Ubuntu es una distribución de Linux, gratuita y muy usada en servidores y desarrollo. Descargás una imagen ISO (como un CD virtual).</p>
+      <ul>
+        <li>Entrá a <a href="https://ubuntu.com/download/desktop" target="_blank">ubuntu.com/download/desktop</a></li>
+        <li>Descargá <strong>Ubuntu 24.04 LTS</strong></li>
+        <li>El archivo pesa aproximadamente 5 GB, esperá que termine</li>
+        <li>No ejecutes el archivo, lo usamos desde VirtualBox</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="paso-inst">
+    <div class="paso-header" onclick="togglePaso(this)">
+      <div class="paso-num">3</div>
+      <div class="paso-titulo">Crear la máquina virtual</div>
+      <div class="paso-arrow">▶</div>
+    </div>
+    <div class="paso-body">
+      <p>Configuramos la máquina virtual antes de instalar el sistema operativo.</p>
+      <ul>
+        <li>Abrí VirtualBox → clic en <strong>Nueva</strong></li>
+        <li>Nombre: <strong>Ubuntu</strong> · Tipo: <strong>Linux</strong> · Versión: <strong>Ubuntu (64-bit)</strong></li>
+      </ul>
+      <div class="config-grid">
+        <div class="config-item"><span>Memoria RAM</span><strong>2048 MB mínimo</strong></div>
+        <div class="config-item"><span>Disco duro</span><strong>25 GB mínimo</strong></div>
+        <div class="config-item"><span>Tipo de disco</span><strong>VDI (por defecto)</strong></div>
+        <div class="config-item"><span>Almacenamiento</span><strong>Dinámicamente asignado</strong></div>
+      </div>
+      <p>Clic en <strong>Crear</strong>. La máquina aparece en el panel izquierdo.</p>
+    </div>
+  </div>
+
+  <div class="paso-inst">
+    <div class="paso-header" onclick="togglePaso(this)">
+      <div class="paso-num">4</div>
+      <div class="paso-titulo">Instalar Ubuntu</div>
+      <div class="paso-arrow">▶</div>
+    </div>
+    <div class="paso-body">
+      <p>Conectamos el ISO y arrancamos la instalación.</p>
+      <ul>
+        <li>Seleccioná la máquina → <strong>Configuración → Almacenamiento</strong></li>
+        <li>Clic en el ícono de CD vacío → <strong>Seleccionar archivo de disco</strong> → elegí el ISO descargado</li>
+        <li>Aceptar → clic en <strong>Iniciar</strong></li>
+        <li>Elegí <strong>Install Ubuntu</strong> → idioma Español → teclado Spanish</li>
+        <li>Instalación normal → <strong>Borrar disco e instalar Ubuntu</strong> (solo borra el disco virtual)</li>
+        <li>Zona horaria → creá tu usuario y contraseña → <strong>Instalar</strong></li>
+        <li>Esperá unos minutos y reiniciá cuando te lo pida</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="seccion-titulo ejercicios">▸ parte 2 — primeros comandos</div>
+
+  <!-- EJ 1 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">01</div>
+      <div><div class="ej-titulo">Abrí la terminal</div><div class="ej-subtitulo">Tu primer contacto con la línea de comandos</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna">La <strong>terminal</strong> es la interfaz de texto donde escribís comandos. Abrila con <strong>Ctrl + Alt + T</strong> o buscando "Terminal" en aplicaciones.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="comment"> ← así se ve cuando está lista</span></span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>usuario</strong> = tu nombre · <strong>ubuntu</strong> = nombre de la máquina · <strong>~</strong> = estás en tu carpeta personal · <strong>$</strong> = listo para un comando</div>
+      <div class="campo-label">¿Pudiste abrir la terminal? Describí cómo se ve tu pantalla:</div>
+      <textarea class="respuesta" id="r1" placeholder="Ejemplo: Abrí la terminal con Ctrl+Alt+T. Se abrió una ventana con el texto usuario@ubuntu:~$"></textarea>
+      <div class="captura-aviso">📸 Captura de pantalla de la terminal abierta</div>
+    </div>
+  </div>
+
+  <!-- EJ 2 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">02</div>
+      <div><div class="ej-titulo">¿Dónde estoy? — pwd</div><div class="ej-subtitulo">Conocé tu ubicación en el sistema</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>pwd</strong> (Print Working Directory) muestra la ruta de la carpeta donde estás parado.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">pwd</span></span>
+          <span class="output">/home/usuario</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>/home/usuario</strong> es tu carpeta personal. En Linux todo empieza desde <strong>/</strong> (la raíz). Las carpetas se separan con <strong>/</strong> en lugar de \ como en Windows.</div>
+      <div class="campo-label">Ejecutá pwd. ¿Qué resultado te mostró?</div>
+      <textarea class="respuesta" id="r2" placeholder="Ejemplo: /home/tunombre"></textarea>
+      <div class="captura-aviso">📸 Captura mostrando pwd y su resultado</div>
+    </div>
+  </div>
+
+  <!-- EJ 3 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">03</div>
+      <div><div class="ej-titulo">¿Qué hay acá? — ls</div><div class="ej-subtitulo">Listá el contenido de una carpeta</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>ls</strong> lista los archivos y carpetas del directorio actual. Es como abrir una carpeta en el explorador pero en modo texto.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">ls</span></span>
+          <span class="output">Descargas  Documentos  Escritorio  Imágenes  Música  Vídeos</span>
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">ls -l</span></span>
+          <span class="output">drwxr-xr-x  2 usuario usuario  4096 may  7 Documentos</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>ls</strong> muestra nombres · <strong>ls -l</strong> muestra detalles: permisos, tamaño y fecha · La <strong>d</strong> al inicio indica que es una carpeta (directory)</div>
+      <div class="campo-label">¿Qué carpetas y archivos aparecen? Listalos:</div>
+      <textarea class="respuesta" id="r3" placeholder="Ejemplo: Descargas, Documentos, Escritorio, Imágenes, Música, Vídeos"></textarea>
+      <div class="captura-aviso">📸 Captura con el resultado de ls y ls -l</div>
+    </div>
+  </div>
+
+  <!-- EJ 4 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">04</div>
+      <div><div class="ej-titulo">Moverse entre carpetas — cd</div><div class="ej-subtitulo">Navegá el sistema de archivos</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>cd</strong> (Change Directory) te permite moverte entre carpetas. Es como hacer doble clic en una carpeta pero desde la terminal.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">cd Documentos</span></span>
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">pwd</span></span>
+          <span class="output">/home/usuario/Documentos</span>
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">cd ..</span></span>
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="comment"> ← volviste</span></span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>cd carpeta</strong> entra · <strong>cd ..</strong> sube un nivel · <strong>cd ~</strong> vuelve siempre a tu carpeta personal</div>
+      <div class="campo-label">Entrá a Documentos, ejecutá pwd, luego volvé con cd .. ¿Qué resultados obtuviste?</div>
+      <textarea class="respuesta" id="r4" placeholder="Ejemplo: Entré con cd Documentos. El pwd mostró /home/tunombre/Documentos. Volví con cd .."></textarea>
+      <div class="captura-aviso">📸 Captura mostrando la navegación</div>
+    </div>
+  </div>
+
+  <!-- EJ 5 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">05</div>
+      <div><div class="ej-titulo">Crear una carpeta — mkdir</div><div class="ej-subtitulo">Organizá tu espacio de trabajo</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>mkdir</strong> (Make Directory) crea una carpeta nueva. Vas a crear una carpeta con tu nombre dentro de Documentos.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">cd Documentos</span></span>
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">mkdir mi_carpeta</span></span>
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">ls</span></span>
+          <span class="output">mi_carpeta</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>mkdir nombre</strong> crea la carpeta. Si el nombre tiene espacios usá guiones bajos: <strong>mkdir mi_carpeta</strong></div>
+      <div class="campo-label">Creá una carpeta con tu nombre dentro de Documentos. ¿Aparece con ls?</div>
+      <textarea class="respuesta" id="r5" placeholder="Ejemplo: Creé la carpeta con mkdir tunombre. Al hacer ls aparece en la lista."></textarea>
+      <div class="captura-aviso">📸 Captura mostrando la carpeta creada con ls</div>
+    </div>
+  </div>
+
+  <!-- EJ 6 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">06</div>
+      <div><div class="ej-titulo">Crear y editar un archivo — touch y nano</div><div class="ej-subtitulo">Creá tu primer archivo de texto</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>touch</strong> crea un archivo vacío. <strong>nano</strong> es un editor de texto dentro de la terminal. Vas a crear un archivo y escribir algo adentro.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">touch notas.txt</span></span>
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">nano notas.txt</span></span>
+          <span class="output"># Escribí algo, luego:</span>
+          <span class="output"># Ctrl + O  →  guardar</span>
+          <span class="output"># Enter     →  confirmar nombre</span>
+          <span class="output"># Ctrl + X  →  salir</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>touch archivo.txt</strong> crea el archivo · <strong>nano archivo.txt</strong> lo abre · <strong>Ctrl+O</strong> guarda · <strong>Ctrl+X</strong> sale</div>
+      <div class="campo-label">¿Qué escribiste en notas.txt? ¿Pudiste guardarlo y salir?</div>
+      <textarea class="respuesta" id="r6" placeholder="Ejemplo: Escribí 'Hola, este es mi primer archivo en Linux'. Guardé con Ctrl+O y salí con Ctrl+X."></textarea>
+      <div class="captura-aviso">📸 Captura con nano abierto mostrando tu texto</div>
+    </div>
+  </div>
+
+  <!-- EJ 7 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">07</div>
+      <div><div class="ej-titulo">Ver el contenido — cat</div><div class="ej-subtitulo">Leé archivos sin abrirlos</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>cat</strong> muestra el contenido de un archivo directamente en la terminal, sin necesidad de abrirlo con un editor.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~/Documentos$</span> <span class="cmd">cat notas.txt</span></span>
+          <span class="output">Hola, este es mi primer archivo en Linux</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>cat</strong> viene de "concatenate". Sirve para ver archivos de texto rápidamente sin abrirlos.</div>
+      <div class="campo-label">Ejecutá cat notas.txt. ¿Qué mostró la terminal?</div>
+      <textarea class="respuesta" id="r7" placeholder="Ejemplo: Mostró el texto que escribí: 'Hola, este es mi primer archivo en Linux'"></textarea>
+      <div class="captura-aviso">📸 Captura mostrando el resultado de cat</div>
+    </div>
+  </div>
+
+  <!-- EJ 8 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">08</div>
+      <div><div class="ej-titulo">Copiar y mover archivos — cp y mv</div><div class="ej-subtitulo">Gestioná tus archivos desde la terminal</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>cp</strong> copia un archivo. <strong>mv</strong> mueve o renombra un archivo.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="cmd">cp notas.txt copia_notas.txt</span></span>
+          <span><span class="cmd">ls</span></span>
+          <span class="output">copia_notas.txt  mi_carpeta  notas.txt</span>
+          <span><span class="cmd">mv copia_notas.txt mi_carpeta/</span></span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>cp origen destino</strong> copia · <strong>mv origen destino</strong> mueve o renombra</div>
+      <div class="campo-label">Copiá notas.txt, mové la copia a tu carpeta y verificá con ls adentro:</div>
+      <textarea class="respuesta" id="r8" placeholder="Ejemplo: Copié con cp notas.txt copia_notas.txt. Moví con mv. Al hacer ls dentro de mi_carpeta aparece el archivo."></textarea>
+      <div class="captura-aviso">📸 Captura mostrando ls dentro de tu carpeta con el archivo copiado</div>
+    </div>
+  </div>
+
+  <!-- EJ 9 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">09</div>
+      <div><div class="ej-titulo">Información del sistema — uname y whoami</div><div class="ej-subtitulo">Conocé tu máquina virtual</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna">Estos comandos muestran información sobre el sistema operativo y el usuario actual.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">whoami</span></span>
+          <span class="output">usuario</span>
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">uname -a</span></span>
+          <span class="output">Linux ubuntu 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux</span>
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">lsb_release -d</span></span>
+          <span class="output">Description:    Ubuntu 24.04.1 LTS</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>whoami</strong> muestra tu usuario · <strong>uname -a</strong> info del kernel · <strong>lsb_release -d</strong> versión exacta de Ubuntu</div>
+      <div class="campo-label">Ejecutá los tres comandos y escribí los resultados:</div>
+      <textarea class="respuesta" id="r9" placeholder="whoami: &#10;uname -a: &#10;lsb_release -d:"></textarea>
+      <div class="captura-aviso">📸 Captura mostrando los tres comandos y sus resultados</div>
+    </div>
+  </div>
+
+  <!-- EJ 10 -->
+  <div class="ejercicio">
+    <div class="ej-header">
+      <div class="ej-num">10</div>
+      <div><div class="ej-titulo">El comando más importante — man</div><div class="ej-subtitulo">Aprendé a buscar ayuda desde la terminal</div></div>
+    </div>
+    <div class="ej-body">
+      <div class="consigna"><strong>man</strong> muestra la documentación completa de cualquier comando. Si no sabés qué hace algo, escribís <strong>man + el comando</strong>.</div>
+      <div class="terminal">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span>terminal</span></div>
+        <div class="terminal-body">
+          <span><span class="prompt">usuario@ubuntu:~$</span> <span class="cmd">man ls</span></span>
+          <span class="output">NAME</span>
+          <span class="output">    ls - list directory contents</span>
+          <span class="output">...</span>
+          <span class="output"># Presioná Q para salir</span>
+        </div>
+      </div>
+      <div class="explicacion"><strong>man comando</strong> abre el manual · Flechas para navegar · <strong>Q</strong> para salir · También podés usar <strong>comando --help</strong></div>
+      <div class="campo-label">Abrí "man ls". ¿Qué hace la opción -a? ¿Y la opción -h? ¿Qué otro comando investigaste?</div>
+      <textarea class="respuesta" id="r10" placeholder="-a: &#10;-h: &#10;Otro comando que investigué:"></textarea>
+      <div class="captura-aviso">📸 Captura mostrando el manual abierto</div>
+    </div>
+  </div>
+
+  <!-- NOTA FINAL -->
+  <div class="nota-section">
+    <h2>// resultado_final</h2>
+    <div class="nota-display" id="nota-num">—</div>
+    <div class="nota-sub">/ 10 puntos</div>
+    <div class="progreso-wrap">
+      <div class="progreso-label"><span>ejercicios completados</span><span id="prog-text">0 / 10</span></div>
+      <div class="progreso-bar"><div class="progreso-fill" id="prog-fill"></div></div>
+    </div>
+    <button class="btn-calcular" onclick="calcularNota()">Calcular nota</button>
+    <button class="btn-pdf" onclick="descargarPDF()">⬇ Descargar PDF</button>
+    <div class="instruccion-envio">
+      <strong>📋 ¿Cómo entregar?</strong><br>
+      1. Completá todos los campos de texto con tus observaciones<br>
+      2. Descargá el PDF con el botón de arriba<br>
+      3. Juntá todas tus capturas de pantalla<br>
+      4. Enviá el <strong>PDF + las capturas</strong> por la plataforma del curso
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function togglePaso(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.paso-arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+
+  function calcularNota() {
+    let completados = 0;
+    for (let i = 1; i <= 10; i++) {
+      if (document.getElementById('r' + i).value.trim().length > 10) completados++;
+    }
+    const nota = (completados / 10 * 10).toFixed(1);
+    document.getElementById('nota-num').textContent = nota;
+    document.getElementById('prog-text').textContent = completados + ' / 10';
+    document.getElementById('prog-fill').style.width = (completados * 10) + '%';
+  }
+
+  function descargarPDF() {
+    const nombre = document.getElementById('nombre-alumno').value || 'Alumno';
+    calcularNota();
+    const opt = {
+      margin: [10, 10, 10, 10],
+      filename: `ubuntu_${nombre.replace(/\s/g,'_')}.pdf`,
+      image: { type: 'jpeg', quality: 0.92 },
+      html2canvas: { scale: 2, backgroundColor: '#0a0e0a', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(document.body).save();
+  }
+</script>
+</body>
+</html>
