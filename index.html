@@ -154,7 +154,28 @@
   textarea.respuesta { width: 100%; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 12px; padding: 12px 14px; resize: vertical; min-height: 80px; outline: none; transition: border-color 0.2s; line-height: 1.6; }
   textarea.respuesta:focus { border-color: var(--green); }
 
-  .captura-aviso { margin-top: 12px; background: rgba(240,136,62,0.08); border: 1px solid rgba(240,136,62,0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--orange); display: flex; align-items: center; gap: 8px; }
+  .captura-zona {
+    margin-top: 14px;
+    border: 2px dashed rgba(240,136,62,0.35);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: pointer;
+    background: rgba(240,136,62,0.03);
+  }
+  .captura-zona:hover { border-color: var(--orange); background: rgba(240,136,62,0.07); }
+  .captura-zona.dragover { border-color: var(--orange); background: rgba(240,136,62,0.1); transform: scale(1.01); }
+  .captura-zona.tiene-imagen { border-style: solid; border-color: rgba(57,211,83,0.4); background: rgba(57,211,83,0.03); }
+  .captura-zona input[type=file] { display: none; }
+  .captura-label { font-size: 12px; color: var(--orange); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+  .captura-zona.tiene-imagen .captura-label { color: var(--green2); }
+  .captura-preview { display: none; margin-top: 12px; }
+  .captura-preview img { max-width: 100%; max-height: 280px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; }
+  .captura-zona.tiene-imagen .captura-preview { display: block; }
+  .captura-acciones { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .btn-quitar { background: rgba(248,81,73,0.15); border: 1px solid rgba(248,81,73,0.3); color: #f85149; border-radius: 6px; font-size: 11px; padding: 4px 12px; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s; }
+  .btn-quitar:hover { background: rgba(248,81,73,0.25); }
 
   .nota-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; margin-top: 8px; }
   .nota-section h2 { font-family: 'Space Mono', monospace; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--green); margin-bottom: 24px; }
@@ -290,7 +311,12 @@
       <div class="explicacion"><strong>usuario</strong> = tu nombre · <strong>ubuntu</strong> = nombre de la máquina · <strong>~</strong> = estás en tu carpeta personal · <strong>$</strong> = listo para un comando</div>
       <div class="campo-label">¿Pudiste abrir la terminal? Describí cómo se ve tu pantalla:</div>
       <textarea class="respuesta" id="r1" placeholder="Ejemplo: Abrí la terminal con Ctrl+Alt+T. Se abrió una ventana con el texto usuario@ubuntu:~$"></textarea>
-      <div class="captura-aviso">📸 Captura de pantalla de la terminal abierta</div>
+      <div class="captura-zona" id="zona1" onclick="triggerUpload(1)" ondragover="dragOver(event,1)" ondragleave="dragLeave(1)" ondrop="dropFile(event,1)">
+        <input type="file" id="img1" accept="image/*" onchange="previewImg(1)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev1" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,1)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -312,7 +338,12 @@
       <div class="explicacion"><strong>/home/usuario</strong> es tu carpeta personal. En Linux todo empieza desde <strong>/</strong> (la raíz). Las carpetas se separan con <strong>/</strong> en lugar de \ como en Windows.</div>
       <div class="campo-label">Ejecutá pwd. ¿Qué resultado te mostró?</div>
       <textarea class="respuesta" id="r2" placeholder="Ejemplo: /home/tunombre"></textarea>
-      <div class="captura-aviso">📸 Captura mostrando pwd y su resultado</div>
+      <div class="captura-zona" id="zona2" onclick="triggerUpload(2)" ondragover="dragOver(event,2)" ondragleave="dragLeave(2)" ondrop="dropFile(event,2)">
+        <input type="file" id="img2" accept="image/*" onchange="previewImg(2)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev2" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,2)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -336,7 +367,12 @@
       <div class="explicacion"><strong>ls</strong> muestra nombres · <strong>ls -l</strong> muestra detalles: permisos, tamaño y fecha · La <strong>d</strong> al inicio indica que es una carpeta (directory)</div>
       <div class="campo-label">¿Qué carpetas y archivos aparecen? Listalos:</div>
       <textarea class="respuesta" id="r3" placeholder="Ejemplo: Descargas, Documentos, Escritorio, Imágenes, Música, Vídeos"></textarea>
-      <div class="captura-aviso">📸 Captura con el resultado de ls y ls -l</div>
+      <div class="captura-zona" id="zona3" onclick="triggerUpload(3)" ondragover="dragOver(event,3)" ondragleave="dragLeave(3)" ondrop="dropFile(event,3)">
+        <input type="file" id="img3" accept="image/*" onchange="previewImg(3)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev3" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,3)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -361,7 +397,12 @@
       <div class="explicacion"><strong>cd carpeta</strong> entra · <strong>cd ..</strong> sube un nivel · <strong>cd ~</strong> vuelve siempre a tu carpeta personal</div>
       <div class="campo-label">Entrá a Documentos, ejecutá pwd, luego volvé con cd .. ¿Qué resultados obtuviste?</div>
       <textarea class="respuesta" id="r4" placeholder="Ejemplo: Entré con cd Documentos. El pwd mostró /home/tunombre/Documentos. Volví con cd .."></textarea>
-      <div class="captura-aviso">📸 Captura mostrando la navegación</div>
+      <div class="captura-zona" id="zona4" onclick="triggerUpload(4)" ondragover="dragOver(event,4)" ondragleave="dragLeave(4)" ondrop="dropFile(event,4)">
+        <input type="file" id="img4" accept="image/*" onchange="previewImg(4)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev4" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,4)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -385,7 +426,12 @@
       <div class="explicacion"><strong>mkdir nombre</strong> crea la carpeta. Si el nombre tiene espacios usá guiones bajos: <strong>mkdir mi_carpeta</strong></div>
       <div class="campo-label">Creá una carpeta con tu nombre dentro de Documentos. ¿Aparece con ls?</div>
       <textarea class="respuesta" id="r5" placeholder="Ejemplo: Creé la carpeta con mkdir tunombre. Al hacer ls aparece en la lista."></textarea>
-      <div class="captura-aviso">📸 Captura mostrando la carpeta creada con ls</div>
+      <div class="captura-zona" id="zona5" onclick="triggerUpload(5)" ondragover="dragOver(event,5)" ondragleave="dragLeave(5)" ondrop="dropFile(event,5)">
+        <input type="file" id="img5" accept="image/*" onchange="previewImg(5)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev5" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,5)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -411,7 +457,12 @@
       <div class="explicacion"><strong>touch archivo.txt</strong> crea el archivo · <strong>nano archivo.txt</strong> lo abre · <strong>Ctrl+O</strong> guarda · <strong>Ctrl+X</strong> sale</div>
       <div class="campo-label">¿Qué escribiste en notas.txt? ¿Pudiste guardarlo y salir?</div>
       <textarea class="respuesta" id="r6" placeholder="Ejemplo: Escribí 'Hola, este es mi primer archivo en Linux'. Guardé con Ctrl+O y salí con Ctrl+X."></textarea>
-      <div class="captura-aviso">📸 Captura con nano abierto mostrando tu texto</div>
+      <div class="captura-zona" id="zona6" onclick="triggerUpload(6)" ondragover="dragOver(event,6)" ondragleave="dragLeave(6)" ondrop="dropFile(event,6)">
+        <input type="file" id="img6" accept="image/*" onchange="previewImg(6)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev6" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,6)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -433,7 +484,12 @@
       <div class="explicacion"><strong>cat</strong> viene de "concatenate". Sirve para ver archivos de texto rápidamente sin abrirlos.</div>
       <div class="campo-label">Ejecutá cat notas.txt. ¿Qué mostró la terminal?</div>
       <textarea class="respuesta" id="r7" placeholder="Ejemplo: Mostró el texto que escribí: 'Hola, este es mi primer archivo en Linux'"></textarea>
-      <div class="captura-aviso">📸 Captura mostrando el resultado de cat</div>
+      <div class="captura-zona" id="zona7" onclick="triggerUpload(7)" ondragover="dragOver(event,7)" ondragleave="dragLeave(7)" ondrop="dropFile(event,7)">
+        <input type="file" id="img7" accept="image/*" onchange="previewImg(7)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev7" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,7)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -457,7 +513,12 @@
       <div class="explicacion"><strong>cp origen destino</strong> copia · <strong>mv origen destino</strong> mueve o renombra</div>
       <div class="campo-label">Copiá notas.txt, mové la copia a tu carpeta y verificá con ls adentro:</div>
       <textarea class="respuesta" id="r8" placeholder="Ejemplo: Copié con cp notas.txt copia_notas.txt. Moví con mv. Al hacer ls dentro de mi_carpeta aparece el archivo."></textarea>
-      <div class="captura-aviso">📸 Captura mostrando ls dentro de tu carpeta con el archivo copiado</div>
+      <div class="captura-zona" id="zona8" onclick="triggerUpload(8)" ondragover="dragOver(event,8)" ondragleave="dragLeave(8)" ondrop="dropFile(event,8)">
+        <input type="file" id="img8" accept="image/*" onchange="previewImg(8)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev8" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,8)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -483,7 +544,12 @@
       <div class="explicacion"><strong>whoami</strong> muestra tu usuario · <strong>uname -a</strong> info del kernel · <strong>lsb_release -d</strong> versión exacta de Ubuntu</div>
       <div class="campo-label">Ejecutá los tres comandos y escribí los resultados:</div>
       <textarea class="respuesta" id="r9" placeholder="whoami: &#10;uname -a: &#10;lsb_release -d:"></textarea>
-      <div class="captura-aviso">📸 Captura mostrando los tres comandos y sus resultados</div>
+      <div class="captura-zona" id="zona9" onclick="triggerUpload(9)" ondragover="dragOver(event,9)" ondragleave="dragLeave(9)" ondrop="dropFile(event,9)">
+        <input type="file" id="img9" accept="image/*" onchange="previewImg(9)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev9" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,9)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -508,7 +574,12 @@
       <div class="explicacion"><strong>man comando</strong> abre el manual · Flechas para navegar · <strong>Q</strong> para salir · También podés usar <strong>comando --help</strong></div>
       <div class="campo-label">Abrí "man ls". ¿Qué hace la opción -a? ¿Y la opción -h? ¿Qué otro comando investigaste?</div>
       <textarea class="respuesta" id="r10" placeholder="-a: &#10;-h: &#10;Otro comando que investigué:"></textarea>
-      <div class="captura-aviso">📸 Captura mostrando el manual abierto</div>
+      <div class="captura-zona" id="zona10" onclick="triggerUpload(10)" ondragover="dragOver(event,10)" ondragleave="dragLeave(10)" ondrop="dropFile(event,10)">
+        <input type="file" id="img10" accept="image/*" onchange="previewImg(10)">
+        <div class="captura-label">📸 Subir captura de pantalla — clic o arrastrá la imagen acá</div>
+        <div class="captura-preview"><img id="prev10" src="" alt="captura"></div>
+        <div class="captura-acciones"><button class="btn-quitar" onclick="quitarImg(event,10)">✕ Quitar imagen</button></div>
+      </div>
     </div>
   </div>
 
@@ -526,9 +597,9 @@
     <div class="instruccion-envio">
       <strong>📋 ¿Cómo entregar?</strong><br>
       1. Completá todos los campos de texto con tus observaciones<br>
-      2. Descargá el PDF con el botón de arriba<br>
-      3. Juntá todas tus capturas de pantalla<br>
-      4. Enviá el <strong>PDF + las capturas</strong> por la plataforma del curso
+      2. Subí la captura de pantalla en cada ejercicio<br>
+      3. Descargá el PDF — incluye tus respuestas y capturas<br>
+      4. Enviá el <strong>PDF</strong> por la plataforma del curso
     </div>
   </div>
 
@@ -542,10 +613,58 @@
     arrow.classList.toggle('open');
   }
 
+  function triggerUpload(n) {
+    document.getElementById('img' + n).click();
+  }
+
+  function previewImg(n) {
+    const file = document.getElementById('img' + n).files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('prev' + n).src = e.target.result;
+      document.getElementById('zona' + n).classList.add('tiene-imagen');
+      const label = document.querySelector('#zona' + n + ' .captura-label');
+      label.textContent = '✅ Captura subida — clic para cambiar';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function quitarImg(e, n) {
+    e.stopPropagation();
+    document.getElementById('prev' + n).src = '';
+    document.getElementById('img' + n).value = '';
+    document.getElementById('zona' + n).classList.remove('tiene-imagen');
+    const label = document.querySelector('#zona' + n + ' .captura-label');
+    label.textContent = '📸 Subir captura de pantalla — clic o arrastrá la imagen acá';
+  }
+
+  function dragOver(e, n) {
+    e.preventDefault();
+    document.getElementById('zona' + n).classList.add('dragover');
+  }
+
+  function dragLeave(n) {
+    document.getElementById('zona' + n).classList.remove('dragover');
+  }
+
+  function dropFile(e, n) {
+    e.preventDefault();
+    document.getElementById('zona' + n).classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('img' + n).files = dt.files;
+    previewImg(n);
+  }
+
   function calcularNota() {
     let completados = 0;
     for (let i = 1; i <= 10; i++) {
-      if (document.getElementById('r' + i).value.trim().length > 10) completados++;
+      const texto = document.getElementById('r' + i).value.trim().length > 10;
+      const img = document.getElementById('prev' + i).src && document.getElementById('prev' + i).src !== window.location.href;
+      if (texto || img) completados++;
     }
     const nota = (completados / 10 * 10).toFixed(1);
     document.getElementById('nota-num').textContent = nota;
